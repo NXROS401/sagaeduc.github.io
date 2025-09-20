@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Maestro S.A.G.A.</title>
+    <style>
+        :root {
+            --bg-color: #1a1a1a;
+            --text-color: #f0f0f0;
+            --accent-color: #00aaff;
+            --green: #2ecc71;
+            --orange: #f39c12;
+            --red: #e74c3c;
+            --purple: #9b59b6;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            height: 100vh;
+            margin: 0;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            -webkit-tap-highlight-color: transparent;
+        }
+        .container {
+            width: 90%;
+            max-width: 400px;
+        }
+        h1 {
+            font-size: 1.2rem;
+            font-weight: 500;
+            color: var(--accent-color);
+            margin-bottom: 5px;
+        }
+        #current-step {
+            font-size: 8rem;
+            font-weight: bold;
+            margin: 0;
+            line-height: 1;
+        }
+        .controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            width: 100%;
+            margin-top: 30px;
+        }
+        button {
+            font-size: 1.5rem;
+            font-weight: bold;
+            padding: 25px 10px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            color: white;
+            transition: transform 0.1s ease;
+        }
+        button:active {
+            transform: scale(0.95);
+        }
+        #back { background-color: var(--orange); }
+        #next { background-color: var(--green); }
+        #reset { background-color: var(--red); grid-column: 1 / -1; }
+        #launch { background: linear-gradient(45deg, var(--purple), var(--accent-color)); grid-column: 1 / -1; margin-top: 20px; border: 2px solid white;}
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>PASSO ATUAL</h1>
+        <p id="current-step">0</p>
+        <div class="controls">
+            <button id="back">Voltar</button>
+            <button id="next">Avançar</button>
+            <button id="reset">Resetar (Passo 0)</button>
+        </div>
+        <button id="launch">INICIAR PLATAFORMA</button>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/9.6.7/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.7/firebase-database-compat.js"></script>
+
+    <script>
+        // SEU CÓDIGO FIREBASE
+        const firebaseConfig = {
+            apiKey: "AIzaSyBwrSZOT9qaXJltWZ4uwDCN9xpux-32Zs0",
+            authDomain: "presentation-dfd5e.firebaseapp.com",
+            databaseURL: "https://presentation-dfd5e-default-rtdb.firebaseio.com",
+            projectId: "presentation-dfd5e",
+            storageBucket: "presentation-dfd5e.firebasestorage.app",
+            messagingSenderId: "8852758518",
+            appId: "1:8852758518:web:a0b33794334ac34c1cf1d7",
+            measurementId: "G-J33DKZ5MLG"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+        const presentationStateRef = database.ref('presentationState');
+        let currentStep = 0;
+
+        presentationStateRef.on('value', (snapshot) => {
+            const data = snapshot.val();
+            if (data && data.step !== undefined) {
+                currentStep = data.step;
+                document.getElementById('current-step').innerText = currentStep;
+            } else {
+                presentationStateRef.set({ step: 0 });
+            }
+        });
+
+        function goNext() {
+            currentStep++;
+            presentationStateRef.set({ step: currentStep });
+        }
+        function goBack() {
+            if (currentStep > 0) {
+                currentStep--;
+                presentationStateRef.set({ step: currentStep });
+            }
+        }
+        function resetState() {
+            currentStep = 0;
+            presentationStateRef.set({ step: currentStep });
+        }
+        function launchPlatform() {
+            currentStep = 11;
+            presentationStateRef.set({ step: currentStep });
+        }
+
+        document.getElementById('next').addEventListener('click', goNext);
+        document.getElementById('back').addEventListener('click', goBack);
+        document.getElementById('reset').addEventListener('click', resetState);
+        document.getElementById('launch').addEventListener('click', launchPlatform);
+    </script>
+</body>
+</html>
